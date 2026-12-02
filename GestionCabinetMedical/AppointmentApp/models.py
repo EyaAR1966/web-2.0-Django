@@ -1,5 +1,7 @@
 from django.db import models
 from django.core.validators import FileExtensionValidator
+from django.utils import timezone
+from django.core.exceptions import ValidationError
 
 class Status(models.TextChoices):
     PENDING = 'PENDING', 'En attente'
@@ -37,3 +39,20 @@ patient = models.ForeignKey(
     on_delete=models.CASCADE,
     related_name='appointments'
 )
+def clean(self):
+    modified_date = self._state.adding or (
+        Appointment.objects.filter(
+            pk.self.pk,appointment_date=self.appointment_date
+        ).exists()
+    )
+    if modified_date and self.appointement_date<=timezone.now():
+        raise ValidationError("la date de rdv doite etre postéreure à la date d'aujourd'hui")
+class Meta:
+    ordering=["-appointement_date"]
+    constraints=[
+        models.UniqueConstraint(
+            fields=["doctor","appointment_date"],
+            name="unicite_patient_doctor_date",
+            violation_error_code="ce docteur posséde un rdv avec cette date"
+        )
+    ]
