@@ -1,0 +1,6 @@
+<h1>Liste des Spécialistes</h1>
+<ul>
+    {% for specialist in specialists %}
+        <li>{{ specialist.name }} - {{ specialist.speciality }}</li>
+    {% endfor %}
+</ul>

@@ -34,8 +34,10 @@ class DoctorAdmin(admin.ModelAdmin):
         ("Médecin", {"fields": ("license_number", "phone", "specialties")}),
     )
 
-    def get_readonly_fields(self, request, obj=None):
-        return ('license_number',) if obj else ()
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.set_password(obj.password)
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(Patient)
@@ -48,6 +50,7 @@ class PatientAdmin(admin.ModelAdmin):
         ("Compte", {"fields": ("username", "first_name", "last_name", "email")}),
         ("Patient", {"fields": ("national_id", "phone", "birth_date")}),
     )
-
-    def get_readonly_fields(self, request, obj=None):
-        return ('national_id',) if obj else ()
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.set_password(obj.password)
+        super().save_model(request, obj, form, change)

@@ -22,9 +22,9 @@ class DateRangeFilter(admin.SimpleListFilter):
         if self.value() == 'today':
             return queryset.filter(appointment_date__date=today)
         if self.value() == 'week':
-            monday = today - timedelta(days=today.weekday())
-            sunday = monday + timedelta(days=6)
-            return queryset.filter(appointment_date__date__range=(monday, sunday))
+            start = today - timedelta(days=today.weekday())
+            sunday = start + timedelta(days=6)
+            return queryset.filter(appointment_date__date__range=(start, sunday))
         if self.value() == 'upcoming':
             return queryset.filter(appointment_date__gt=timezone.now())
         return queryset
