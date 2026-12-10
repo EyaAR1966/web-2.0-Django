@@ -1,7 +1,10 @@
-from django.shortcuts import render
-from django.shortcuts import HttpResponse
-from .models import Speciality
-from dijango.views.generic import ListView
+from django.shortcuts import render 
+from django.shortcuts import HttpResponse 
+from .models import Patient, Speciality 
+from django.urls import reverse_lazy ,reverse
+from django.views.generic import ListView ,DeleteView
+from AppointmentApp.models import Appointment
+from AccountApp.forms import AppoointmentForm
 
 
 def home(request, name):
@@ -29,3 +32,33 @@ def detailSpecialist(request, id):
         raise http404("this doctor does't exis!")
         return HttpResponse("Specialist not found.", status=404)
     return render(request, 'account/detail_specialty.html', {'specialist': specialist, 'doctors': list_doctors})
+class ListPatientView(ListView):
+    model = patient
+    template_name = 'account/list_patient.html'
+    context_object_name = 'patients'
+class MesPdvs(ListView):
+     model = Appointment
+     templale_name = 'account/RendezVousByPatient.html'
+     context_object_name = 'listerendezVous'
+     def get_queryset(self):
+         self.patient = get_object_or_404(Patient, pk=self.kwargs['user_id'])
+         return Appointment.objects.filter(patient=self.patient).select_related('doctor')
+     def get_context_data(self, **kwargd):
+        context = super().get_context_data(**kwargs)
+        context['patient'] = self.patient
+        return context 
+class UpDateRdvView(UpdateView):
+    model = Appointment
+    template_name = 'account/rdv_patient_form.html'
+    #fields = ['reason', 'appointment_date']
+    form_class = AppoointmentForm
+    success_url = reverse_lazy('listAppointmentsByPatient')
+    def get_success_url(self):
+        return reverse_lazy('listAppointmentsByPatient', args=[self.object.patient.patient_id])
+class DeleteAppointment (DeleteView):
+    model = Appointment
+    template_name = 'account/confirm_rdv.html'
+    def get_success_url(self):
+        return reverse_lazy('listAppointmentsByPatient', args=[self.object.patient.patient_id])
+     
+
