@@ -14,5 +14,8 @@ urlpatterns = [
     path('appointments/<int:pk>/delete/', DeleteAppointment.as_view(), name='delete'),
     path('login/',LoginView.as_view(template_name='account/login.html'), name='login'),
     path('logout/',LogoutView.as_view(), name='logout'),
+    path('patients/register/', PatientCreateForm.as_view(), name='patient_register'),
+    path('doctors/register/', DocctorCreateForm.as_view(), name='doctor_register'),
+    
 
 ]
